@@ -24,7 +24,7 @@ const mobileSizes = `(max-width: 600px) calc((100vh - 200px) * ${mobileRatio.toF
           {homepageMobilePhoto && homepageMobilePhoto !== homepagePhoto && (
             <source
               media="(orientation: portrait)"
-              srcSet={`${homepageMobilePhoto.thumbSrc} 480w, ${homepageMobilePhoto.src} ${homepageMobilePhoto.largeWidth}w`}
+              srcset={`${homepageMobilePhoto.thumbSrc} 480w, ${homepageMobilePhoto.src} ${homepageMobilePhoto.largeWidth}w`}
               sizes={mobileSizes}
             />
           )}
