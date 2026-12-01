@@ -33,6 +33,7 @@ const LARGE_WIDTH = 1600;
 const photoConfigSchema = z.object({
   order: z.array(z.string().min(1)).optional(),
   homepage: z.string().startsWith('/photos/').nullable().optional(),
+  homepageMobile: z.string().startsWith('/photos/').nullable().optional(),
   featured: z.array(z.string().startsWith('/photos/')).optional(),
 }).strict();
 
@@ -211,6 +212,12 @@ export const photoCollections: PhotoCollection[] = featured
 
 const homepage = config.homepage ? photosBySource.get(config.homepage) : undefined;
 export const homepagePhoto: Photo | null = homepage ?? null;
+
+if (config.homepageMobile && !photosBySource.has(config.homepageMobile)) {
+  throw new Error(`Homepage mobile photo ${config.homepageMobile} does not exist in public/photos`);
+}
+const homepageMobile = config.homepageMobile ? photosBySource.get(config.homepageMobile) : undefined;
+export const homepageMobilePhoto: Photo | null = homepageMobile ?? homepage ?? null;
 
 export function getCollectionBySlug(slug: string): PhotoCollection | undefined {
   return photoCollections.find((collection) => collection.slug === slug);

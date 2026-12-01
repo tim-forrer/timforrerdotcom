@@ -55,6 +55,7 @@ filename remains the stable source identifier.
 {
   "order": ["animals", "architecture", "clouds", "nature", "street", "night"],
   "homepage": "/photos/animals/panda.jpg",
+  "homepageMobile": "/photos/animals/panda-portrait.jpg",
   "featured": []
 }
 ```
@@ -64,6 +65,9 @@ filename remains the stable source identifier.
   alphabetically. Unknown folders and duplicate entries fail the build.
 - **`homepage`** — `/photos/...` source path of the homepage hero image, or
   `null` for the placeholder. The referenced source must exist.
+- **`homepageMobile`** — optional `/photos/...` source path shown instead of
+  `homepage` on portrait-orientation viewports (mobile). Falls back to
+  `homepage` when unset or `null`. The referenced source must exist.
 - **`featured`** — source paths for a cross-theme highlight collection. Empty
   (`[]`) hides it. Every path must exist and may appear only once.
 
@@ -71,4 +75,5 @@ filename remains the stable source identifier.
 
 - `/photos` — landing page with collection cover cards.
 - `/photos/<theme>` — masonry gallery with a lightbox, e.g. `/photos/nature`.
-- `/` — homepage with the image set by `config.homepage`.
+- `/` — homepage with the image set by `config.homepage` (or
+  `config.homepageMobile` on portrait viewports).

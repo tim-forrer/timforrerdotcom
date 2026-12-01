@@ -1,6 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { homepagePhoto } from '../data/photos';
+import { homepagePhoto, homepageMobilePhoto } from '../data/photos';
+
+// The portrait hero is height-capped (100vh - 200px on phones, 100vh - 410px
+// on larger portrait windows), so its displayed width is its capped height
+// times its aspect ratio. Pad the ratio slightly so we err on the larger file.
+const mobileRatio = homepageMobilePhoto
+  ? (homepageMobilePhoto.width / homepageMobilePhoto.height) * 1.1
+  : 1;
+const mobileSizes = `(max-width: 600px) calc((100vh - 200px) * ${mobileRatio.toFixed(3)}), calc((100vh - 410px) * ${mobileRatio.toFixed(3)})`;
 
 ---
 
@@ -12,16 +20,25 @@ import { homepagePhoto } from '../data/photos';
   <section class="hero" aria-label="Featured photograph">
     <div class="hero-image">
       {homepagePhoto ? (
-        <img
-          src={homepagePhoto.src}
-          srcset={`${homepagePhoto.thumbSrc} 480w, ${homepagePhoto.src} ${homepagePhoto.largeWidth}w`}
-          sizes="(max-width: 600px) 84vw, min(80vw, 1024px)"
-          alt={homepagePhoto.alt}
-          width={homepagePhoto.width}
-          height={homepagePhoto.height}
-          fetchpriority="high"
-          decoding="async"
-        />
+        <picture>
+          {homepageMobilePhoto && homepageMobilePhoto !== homepagePhoto && (
+            <source
+              media="(orientation: portrait)"
+              srcSet={`${homepageMobilePhoto.thumbSrc} 480w, ${homepageMobilePhoto.src} ${homepageMobilePhoto.largeWidth}w`}
+              sizes={mobileSizes}
+            />
+          )}
+          <img
+            src={homepagePhoto.src}
+            srcset={`${homepagePhoto.thumbSrc} 480w, ${homepagePhoto.src} ${homepagePhoto.largeWidth}w`}
+            sizes="(max-width: 600px) 84vw, min(80vw, 1024px)"
+            alt={homepagePhoto.alt}
+            width={homepagePhoto.width}
+            height={homepagePhoto.height}
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
       ) : (
         <img src="/photos/placeholder.svg" alt="No featured photograph selected" />
       )}
@@ -55,6 +72,18 @@ import { homepagePhoto } from '../data/photos';
     width: 100%;
     max-height: calc(100vh - 410px);
     display: block;
+  }
+
+  @media (orientation: portrait) {
+    .hero-image img {
+      /* Portrait viewports get their own image, uncropped: scale to fit the
+         viewport and preserve its natural aspect ratio. */
+      aspect-ratio: auto;
+      object-fit: contain;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+    }
   }
 
   @media (max-width: 600px) {
